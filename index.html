@@ -26,15 +26,17 @@
                 <h2>課表時間設定</h2>
                 <div class="form-group">
                     <label for="startTime">開始時間：</label>
-                    <select id="startTime" onchange="generateTimetable(); saveAllData();"></select>
+                    <!-- 💡 修正：清空舊代碼，改用統一的 onTimeRangeChange() -->
+                    <select id="startTime" onchange="onTimeRangeChange()"></select>
                 </div>
                 <div class="form-group" style="margin-top: 15px;">
                     <label for="endTime">結束時間：</label>
-                    <select id="endTime" onchange="generateTimetable(); saveAllData();"></select>
+                    <!-- 💡 修正：清空舊代碼，改用統一的 onTimeRangeChange() -->
+                    <select id="endTime" onchange="onTimeRangeChange()"></select>
                 </div>
-                <!-- 💡 新增：決定是否包含週末的控制鍵 -->
                 <div class="form-group" style="margin-top: 15px; flex-direction: row; align-items: center; gap: 8px;">
-                    <input type="checkbox" id="includeWeekend" checked onchange="generateTimetable(); saveAllData();" style="width:18px; height:18px; cursor:pointer;">
+                    <!-- 💡 修正：清空舊代碼，改用統一的 onTimeRangeChange() -->
+                    <input type="checkbox" id="includeWeekend" checked onchange="onTimeRangeChange()" style="width:18px; height:18px; cursor:pointer;">
                     <label for="includeWeekend" style="cursor:pointer; user-select:none;">包含星期六、日</label>
                 </div>
             </div>
