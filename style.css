@@ -1,0 +1,192 @@
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; flex-direction: column; height: 100vh; margin: 0; background-color: #f5f7fb; color: #333; }
+.tabs-header { background: #4a5568; display: flex; padding: 10px 20px 0 20px; gap: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.tab-btn { background: #718096; color: #e2e8f0; border: none; padding: 12px 25px; font-size: 1rem; font-weight: bold; border-radius: 8px 8px 0 0; cursor: pointer; transition: all 0.2s; }
+.tab-btn:hover { background: #cbd5e0; color: #2d3748; }
+.tab-btn.active { background: #f5f7fb; color: #2d3748; border-bottom: 2px solid #f5f7fb; }
+.main-container { display: flex; flex: 1; overflow: hidden; }
+.left-panel { width: 300px; background: #ffffff; padding: 30px; box-shadow: 2px 0 10px rgba(0,0,0,0.05); z-index: 10; display: flex; flex-direction: column; gap: 20px; overflow-y: auto; }
+.right-panel { flex: 1; padding: 40px; overflow-y: auto; background-color: #fdfdfd; }
+h2 { margin-top: 0; color: #4a5568; font-size: 1.3rem; border-bottom: 2px solid #edf2f7; padding-bottom: 10px; }
+.form-group { display: flex; flex-direction: column; gap: 8px; }
+label { font-weight: bold; color: #718096; font-size: 0.9rem; }
+select { padding: 10px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 1rem; outline: none; background-color: #fff; cursor: pointer; }
+select:focus { border-color: #4299e1; box-shadow: 0 0 0 3px rgba(66,153,225,0.15); }
+.error-msg { color: #e53e3e; font-size: 0.85rem; display: none; font-weight: bold; }
+.preview-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+table { width: 100%; border-collapse: collapse; text-align: center; background: white; table-layout: fixed; }
+th, td { border: 1px solid #e2e8f0; padding: 10px 4px; font-size: 0.95rem; }
+th { background-color: #4a5568; color: white; font-weight: 600; }
+td.row-header { background-color: #edf2f7; font-weight: bold; color: #4a5568; }
+.timetable-mode td.time-col { width: 130px; }
+.progress-mode th.week-col { width: 220px; }
+.progress-mode th.course-col { width: 160px; }
+.progress-mode th.hours-col { width: 80px; }
+.cell-container { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 45px; }
+.cell-select { width: 90%; padding: 4px; border: 1px solid #e2e8f0; border-radius: 4px; font-size: 0.9rem; text-align: center; font-weight: bold; }
+.cell-input { width: 85%; padding: 4px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.9rem; text-align: center; color: #000; }
+.cell-input:focus { outline: 2px solid #4299e1; }
+.color-default { color: #a0aec0; }
+.color-rest { color: #38a169; }
+.color-study { color: #3182ce; }
+.color-flex { color: #dd6b20; }
+.color-review { color: #8b4513; }   /* 複習：棕色 */
+.color-test { color: #e53e3e; }     /* 加強/測驗：紅色 */
+.color-read { color: #3182ce; }     /* 閱讀：藍色 (同自主學習) */
+/* 💡 新增：週課表星期六、日的綠色標籤樣式 */
+th.weekend-th { background-color: #2c7a7b !important; color: white; }
+
+/* 進度表多行排版新樣式 */
+.sub-rows-container { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.progress-sub-row { display: flex; gap: 10px; width: 100%; align-items: center; }
+
+/* 欄位寬度控制 */
+.input-course { width: 18%; padding: 6px; font-weight: bold; font-size: 0.9rem; }
+.input-content { flex: 1; text-align: left; padding-left: 8px; }
+.input-hours { width: 8%; text-align: center; }
+
+/* 按鈕美化 */
+.action-btn { border: none; padding: 6px 12px; font-size: 0.85rem; font-weight: bold; border-radius: 4px; cursor: pointer; transition: background 0.1s; }
+.add-btn { background-color: #ebf8ff; color: #2b6cb0; margin-top: 5px; float: left; }
+.add-btn:hover { background-color: #cee3f8; }
+.delete-btn { background-color: #fff5f5; color: #c53030; border: 1px solid #fed7d7; }
+.delete-btn:hover { background-color: #fed7d7; }
+
+/* 學習單特定欄寬控制 */
+.learning-sheet-mode .col-course { width: 180px; }
+.learning-sheet-mode .col-range { width: 180px; }
+.learning-sheet-mode .col-hours { width: 120px; }
+.learning-sheet-mode .col-action { width: 90px; }
+
+/* 系統功能按鈕美化 */
+.save-btn { background-color: #2b6cb0; color: white; padding: 10px; font-size: 0.95rem; }
+.save-btn:hover { background-color: #2b4c7e; }
+.clear-btn { background-color: #fff5f5; color: #e53e3e; border: 1px solid #fed7d7; padding: 8px; font-size: 0.9rem; }
+.clear-btn:hover { background-color: #fff0f0; border-color: #feb2b2; }
+
+/* 📌 重要記事表格專屬樣式 */
+.notes-table-mode { width: 100%; border-collapse: collapse; background: white; }
+.notes-table-mode th { background-color: #2c7a7b; color: white; padding: 12px; }
+.notes-table-mode td { border: 1px solid #e2e8f0; padding: 8px 12px; font-size: 0.95rem; }
+
+/* 年月份欄位美化 */
+td.year-col { background-color: #e6fffa; color: #234e52; font-size: 1.2rem; font-weight: bold; text-align: center; border-right: 2px solid #2c7a7b; }
+td.month-col { background-color: #f7fafc; font-weight: bold; color: #4a5568; text-align: center; width: 80px; }
+
+/* 記事內容靠左對齊，並支援換行排列 */
+td.notes-cell-content { text-align: left; line-height: 1.6; color: #2d3748; word-break: break-all; font-weight: 500; }
+
+/* 滑鼠滑過整行時的高亮回饋 */
+.notes-table-mode tr:hover td:not(.year-col) { background-color: #f0fff4; }
+
+/* 📋 週代辦清單專屬雙欄排版 */
+.todo-table-mode { width: 100%; border-collapse: collapse; background: white; border: 1px solid #cbd5e0; table-layout: fixed; }
+.todo-table-mode th { background-color: #2b6cb0; color: white; padding: 14px; font-size: 1.05rem; }
+.todo-table-mode td { border: 1px solid #cbd5e0; }
+
+/* 每日代辦區塊 */
+.todo-day-section { margin-bottom: 20px; border-bottom: 1px solid #edf2f7; padding-bottom: 15px; }
+.todo-day-section:last-child { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
+.todo-day-header { font-size: 1.1rem; font-weight: bold; color: #2d3748; background-color: #ebf8ff; padding: 6px 12px; border-radius: 4px; border-left: 4px solid #2b6cb0; margin-bottom: 10px; }
+
+/* 每條核取項目 */
+.todo-item-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding-left: 10px; font-size: 0.98rem; }
+.todo-checkbox { width: 18px; height: 18px; cursor: pointer; }
+.todo-tag-hours { color: #38a169; font-weight: bold; font-family: monospace; }
+.todo-tag-course { color: #4a5568; font-weight: bold; }
+.todo-text-content { color: #1a202c; }
+
+/* 右側重要記事項目 */
+.todo-note-item { padding: 8px 12px; background: #fffaf0; border: 1px solid #feebc8; border-radius: 6px; color: #c05621; font-weight: 500; font-size: 0.95rem; margin-bottom: 8px; line-height: 1.5; box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
+
+/* 🖨️ 專屬列印優化樣式 */
+@media print {
+    /* 1. 💡 【最關鍵修正】：強行拔除所有阻礙斷頁的隱形高度枷鎖 */
+    html, body, 
+    .main-container, 
+    .right-panel, 
+    .preview-card,
+    #tableContainer,
+    #panel-progress {
+        height: auto !important;
+        min-height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        overflow-y: visible !important;
+        display: block !important; /* 💡 拔除 flex 或 grid 佈局，改回傳統區塊以利斷頁 */
+        position: static !important; /* 💡 防止定位元件卡住高度 */
+    }
+
+    /* 2. 隱藏所有不需要列印的網頁元件 */
+    .tabs-header, 
+    .left-panel, 
+    .action-btn, 
+    .add-btn,
+    .delete-btn { 
+        display: none !important; 
+    }
+
+    /* 3. 讓列印主體乾淨填滿紙張 */
+    body { 
+        background: #fff; 
+        color: #000 !important;
+    }
+    .right-panel { 
+        padding: 0 !important; 
+        margin: 0 !important;
+        width: 100% !important;
+    }
+    .preview-card { 
+        border: none !important; 
+        box-shadow: none !important; 
+        padding: 0 !important; 
+    }
+
+    /* 4. 優化表格與邊框 */
+    table { 
+        width: 100%; 
+        border: 2px solid #000 !important; 
+        border-collapse: collapse !important; 
+    }
+    th, td { 
+        border: 1px solid #000 !important; 
+        color: #000 !important; 
+        padding: 10px 6px; 
+    }
+    th { 
+        background-color: #f2f2f2 !important; 
+        color: #000 !important; 
+    }
+    td.row-header, td.time-col { 
+        background-color: #fafafa !important; 
+    }
+    th.weekend-th { 
+        background-color: #f2f2f2 !important; 
+        color: #000 !important; 
+    }
+
+    /* 5. 智慧分頁核心黑魔法 */
+    thead { 
+        display: table-header-group !important; /* 讓表頭在每一頁重複出現 */
+    }
+    tr { 
+        page-break-inside: avoid !important;   /* 防止表格列從中被切斷 */
+        break-after: auto !important;
+    }
+    
+    .progress-sub-row {
+        page-break-inside: avoid !important;
+        margin-bottom: 4px;
+    }
+
+    /* 6. 純文字外觀美化 */
+    .print-text-shadow, .print-text-shadow-select {
+        color: #000 !important;
+        font-size: 0.95rem !important; 
+        font-family: inherit !important;
+        word-break: break-all; 
+    }
+}
+
+/* 順便補上網頁畫面上列印按鈕的顏色 */
+.print-btn { background-color: #319795; color: white; padding: 10px; font-size: 0.95rem; }
+.print-btn:hover { background-color: #234e52; }
