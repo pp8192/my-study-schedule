@@ -103,17 +103,22 @@ function updateLearningSheetStats() {
     let courseStats = {}; // 用來統計各科目的筆數與時數累加
 
     learningSheetData.forEach(item => {
+
         let hrs = item.hours ? parseFloat(item.hours) : 0;
         totalHours += hrs;
 
-        if (item.course) {
-            if (!courseStats[item.course]) {
-                courseStats[item.course] = { count: 0, hours: 0 };
+        if (item.course && item.course.trim() !== "") {
+            let courseName = item.course.trim();
+            if (!courseStats[courseName]) {
+                courseStats[courseName] = { count: 0, hours: 0 };
             }
-            courseStats[item.course].count += 1;
-            courseStats[item.course].hours += hrs;
+            courseStats[courseName].count += 1;
+            courseStats[courseName].hours += hrs;
         }
     });
+
+    // 💡 智慧小數點修正：消除 JavaScript 二進位浮點數加總造成的微小誤差 (例如 1.5 + 1.5 = 3.0000004)
+    totalHours = Math.round(totalHours * 100) / 100;
 
     // 組裝左邊面板的統計 HTML
     let statsHtml = `
@@ -122,13 +127,14 @@ function updateLearningSheetStats() {
             <div style="font-size:2rem; font-weight:bold; color:#2b4c7e; margin-top:5px;">${totalHours} <span style="font-size:1rem;">小時</span></div>
         </div>
         <div style="margin-top:15px;">
-            <label style="font-size:0.85rem; color:#718096;">已規劃科目數：${Object.keys(courseStats).length} 個</label>
+            <label style="font-size:0.85rem; color:#718096;">已規劃有效科目數：${Object.keys(courseStats).length} 個</label>
             <ul style="padding-left:20px; font-size:0.9rem; color:#4a5568; margin-top:8px; line-height:1.8;">
     `;
 
     for (let course in courseStats) {
-        // 💡 修改：除了顯示原有的「幾個單元」，後面加上「(共 ? 小時)」
-        statsHtml += `<li><strong>${course}</strong>: 已安排 ${courseStats[course].count} 個單元 <span style="color:#2b6cb0; font-weight:600;">(共 ${courseStats[course].hours} 小時)</span></li>`;
+        // 💡 智慧小數點修正：個別科目時數也進行四捨五入優化
+        let displayHours = Math.round(courseStats[course].hours * 100) / 100;
+        statsHtml += `<li><strong>${course}</strong>: 已安排 ${courseStats[course].count} 個單元 <span style="color:#2b6cb0; font-weight:600;">(共 ${displayHours} 小時)</span></li>`;
     }
 
     if (Object.keys(courseStats).length === 0) {

@@ -373,6 +373,38 @@ function getCourseCellHtml(key, saved, mode) {
     }
 }
 
+function onTimeRangeChange() {
+    // 1. 先儲存最新的時間與六日設定到 LocalStorage 快取中
+    if (typeof saveAllData === 'function') saveAllData();
+
+    // 2. 智慧強制重算背景的所有時數數據，確保數據必定更新
+    if (typeof updateLearningSheetStats === 'function') {
+        updateLearningSheetStats(); 
+    }
+    if (typeof updateProgressHoursReconciliation === 'function') {
+        updateProgressHoursReconciliation(); 
+    }
+
+    // 3. 根據日誌內 100% 精準的 currentTab 變數，原地刷新對應表格
+    if (typeof currentTab !== 'undefined') {
+        if (currentTab === 'timetable' && typeof generateTimetable === 'function') {
+            generateTimetable(); // 🎯 這行執行時，會順便帶動剛剛更新好的 updateTimetableStats 函式！
+        } 
+        else if (currentTab === 'progress' && typeof generateProgressTable === 'function') {
+            generateProgressTable(); 
+        } 
+        else if (currentTab === 'learning' && typeof generateLearningSheetTable === 'function') {
+            generateLearningSheetTable(); 
+        } 
+        else if (currentTab === 'notes' && typeof generateImportantNotesTable === 'function') {
+            generateImportantNotesTable(); 
+        } 
+        else if (typeof generateWeeklyTodoTable === 'function') {
+            generateWeeklyTodoTable(); 
+        }
+    }
+}
+
 window.onload = function() { 
     initAllSelects();   // 1. 初始化基礎選單
     loadAllData();      // 2. 讀取 LocalStorage 舊資料

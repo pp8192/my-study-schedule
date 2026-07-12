@@ -83,15 +83,22 @@ function generateWeeklyTodoTable() {
     // C. 統計「週課表」在每天每個科目各有幾小時
     let dailyClassHours = {0:{}, 1:{}, 2:{}, 3:{}, 4:{}, 5:{}, 6:{}};
     if (scheduleData) {
+        // 💡 嚴格抓取當前控制項的開始與結束時間
+        const startHour = parseInt(document.getElementById('startTime').value, 10);
+        const endHour = parseInt(document.getElementById('endTime').value, 10);
+
         for (let key in scheduleData) {
             if (scheduleData[key] && scheduleData[key].value) {
                 let parts = key.split('-');
-                let dIndex = parseInt(parts[1]);
+                let cellHour = parseInt(parts[0], 10); // 格子的小時
+                let dIndex = parseInt(parts[1], 10);   // 格子的星期
                 let courseName = scheduleData[key].value.trim();
-                
-                // 💡 智慧過濾：不要統計未設定或單純休息的無任務科目
-                if (courseName !== "" && courseName !== "- 未設定 -" && dailyClassHours[dIndex]) {
-                    dailyClassHours[dIndex][courseName] = (dailyClassHours[dIndex][courseName] || 0) + 1;
+            
+                // 💡 關鍵過濾：只有介於目前 HTML 設定的時間區間內，才加入每日代辦統計
+                if (cellHour >= startHour && cellHour < endHour) {
+                    if (courseName !== "" && !SMART_FILTER_COURSES.includes(courseName) && dailyClassHours[dIndex]) {
+                        dailyClassHours[dIndex][courseName] = (dailyClassHours[dIndex][courseName] || 0) + 1;
+                    }
                 }
             }
         }
@@ -228,8 +235,6 @@ function generateWeeklyTodoTable() {
                         if (availableHours <= 0) break;
                     }
                 }
-                // 💡 課表時數分配完後，將當天課表該科目時數設為 0
-                //todayClasses[course] = 0; 
             }
         }
 

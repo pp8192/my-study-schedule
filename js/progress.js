@@ -25,17 +25,27 @@ function autoBuildProgressTable() {
     // A. 先統計週課表中，每週每個科目「總共分到幾個小時」
     const includeWeekend = document.getElementById('includeWeekend') ? document.getElementById('includeWeekend').checked : true;
     const activeDays = includeWeekend ? [0, 1, 2, 3, 4, 5, 6] : [2, 3, 4, 5, 6]; // 智慧過濾週末
+
+    // 💡 智慧修正：嚴格抓取當前 HTML 畫面上設定的開始與結束時間數字
+    const startHour = parseInt(document.getElementById('startTime').value, 10);
+    const endHour = parseInt(document.getElementById('endTime').value, 10);
+
+    if (startHour >= endHour) { alert("學期時間設定錯誤！"); return; }
+
     let weeklyBudget = {}; // 格式: { "數學": 3, "英文": 2 }
 
     for (let key in scheduleData) {
         if (scheduleData[key] && scheduleData[key].value) {
             let parts = key.split('-');
-            let cellDay = parseInt(parts[1], 10);  // 這裡拿到的就是你自訂的 0~6 index
+            let cellHour = parseInt(parts[0], 10); // 💡 課表格子的「小時」
+            let cellDay = parseInt(parts[1], 10);  // 💡 課表格子的「星期」
             let courseName = scheduleData[key].value.trim();
-
-            // 只有當符合 activeDays 清單時才納入統計，且排除無效科目
-            if (courseName !== "" && courseName !== "- 未設定 -" && courseName !== "休息" && courseName !== "彈性" && activeDays.includes(cellDay)) {
-                weeklyBudget[courseName] = (weeklyBudget[courseName] || 0) + 1; 
+            
+            // 💡 關鍵修正條件：只有在當前 HTML 控制項設定的 [startHour ~ endHour] 範圍內的課表格子，才納入時數預算！
+            if (cellHour >= startHour && cellHour < endHour) {
+                if (courseName !== "" && !SMART_FILTER_COURSES.includes(courseName) && activeDays.includes(cellDay)) {
+                    weeklyBudget[courseName] = (weeklyBudget[courseName] || 0) + 1; 
+                }
             }
         }
     }

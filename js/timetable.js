@@ -10,29 +10,6 @@ function generateTimetable() {
     const weekendCheckbox = document.getElementById('includeWeekend');
     const includeWeekend = weekendCheckbox ? weekendCheckbox.checked : true;
 
-    // 💡 智慧防護：動態為 checkbox 綁定 change 事件，避免手動去 HTML 改 code
-    if (weekendCheckbox && !weekendCheckbox.dataset.listenerAttached) {
-        weekendCheckbox.addEventListener('change', () => {
-            // 1. 重新畫課表
-            generateTimetable();
-            
-            // 2. 智慧連動：如果全域存在進度表渲染，立刻同步重刷日期區間
-            if (typeof generateProgressTable === 'function') {
-                generateProgressTable();
-            }
-            // 3. 智慧連動：如果全域存在進度表時數對帳，立刻重算排除六日後的時數
-            if (typeof updateProgressHoursReconciliation === 'function') {
-                updateProgressHoursReconciliation();
-            }
-            // 4. 智慧連動：如果全域存在每日待辦清單，立刻重新勾選狀態並過濾六日畫面
-            if (typeof generateWeeklyTodoTable === 'function') {
-                generateWeeklyTodoTable();
-            }
-        });
-        // 標記已綁定，防止重複綁定監聽器
-        weekendCheckbox.dataset.listenerAttached = "true";
-    }
-
     if (startHour >= endHour) { errorDiv.style.display = 'block'; container.innerHTML = ''; return; } 
     else { errorDiv.style.display = 'none'; }
 
@@ -104,6 +81,10 @@ function updateTimetableStats(activeDays) {
     const statsContainer = document.getElementById('timetable-stats-content');
     if (!statsContainer) return;
 
+    // 💡 關鍵修正：每次重算時，必須嚴格去抓取 HTML 目前選取的最新起迄時間數字
+    const startHour = parseInt(document.getElementById('startTime').value, 10);
+    const endHour = parseInt(document.getElementById('endTime').value, 10);
+
     // 將當前有顯示的星期索引存成一個陣列，方便比對
     const activeIndices = (activeDays || []).map(d => d.index);
 
@@ -113,16 +94,19 @@ function updateTimetableStats(activeDays) {
     for (let key in scheduleData) {
         if (scheduleData[key] && scheduleData[key].value) {
             let courseName = scheduleData[key].value.trim();
-
-            // 💡 修正：使用 split('-')[1] 來精準分離出「星期幾的索引」
+            
             let keyParts = key.split('-');
             if (keyParts.length < 2) continue;
-            let cellDayIndex = parseInt(keyParts[1]); 
+            
+            let cellHour = parseInt(keyParts[0], 10);    // 💡 這是課表格子的「小時」
+            let cellDayIndex = parseInt(keyParts[1], 10); // 這是課表格子的「星期」
 
-            // 💡 關鍵：只有目前畫面上有顯示的日子，才把時數加進去！
-            if (courseName !== "" && (activeIndices.length === 0 || activeIndices.includes(cellDayIndex))) {
-                courseHours[courseName] = (courseHours[courseName] || 0) + 1;
-                totalScheduled += 1;
+            // 💡 核心過濾條件：格子必須同時落在 [當前顯示的星期] 且 介於 [開始時間 ~ 結束時間] 之間，才算數！
+            if (cellHour >= startHour && cellHour < endHour) {
+                if (courseName !== "" && (activeIndices.length === 0 || activeIndices.includes(cellDayIndex))) {
+                    courseHours[courseName] = (courseHours[courseName] || 0) + 1;
+                    totalScheduled += 1;
+                }
             }
         }
     }
