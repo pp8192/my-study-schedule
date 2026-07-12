@@ -114,14 +114,21 @@
                 <label style="font-weight: bold; color: #4a5568;">💾 系統資料管理</label>
                 <button class="action-btn print-btn" onclick="window.print()">🖨️ 列印當前表格 / 轉存 PDF</button>
                 <button class="action-btn save-btn" onclick="exportDataToFile()">📥 匯出並下載資料備份</button>
-
-                <!-- 新增：智慧匯入按鈕，點擊後會用 JS 偷偷觸發下面的檔案選擇器 -->
                 <button class="action-btn import-btn" onclick="triggerImportFile()" style="background-color: #4a5568; color: white;">📤 匯入並還原歷史備份</button>
-    
-                <!-- 隱藏的實體檔案讀取器，只允許選取 .json 檔案 -->
                 <input type="file" id="importFileInput" accept=".json" onchange="importDataFromFile(event)" style="display: none;">
+    
+                <!-- 💡 【新增：個別清理按鈕專區】並排展示，節省空間 -->
+                <div style="display: flex; gap: 10px; width: 100%;">
+                    <button class="action-btn" onclick="clearTimetableData()" style="flex: 1; background-color: #718096; color: white; padding: 10px; font-size: 0.85rem; border: none; border-radius: 4px; cursor: pointer;">
+                        🗑️ 僅清空週課表
+                    </button>
+                    <button class="action-btn" onclick="clearLearningSheetData()" style="flex: 1; background-color: #718096; color: white; padding: 10px; font-size: 0.85rem; border: none; border-radius: 4px; cursor: pointer;">
+                        🗑️ 僅清空學習單
+                    </button>
+                </div>
 
-                <button class="action-btn clear-btn" onclick="clearAllSystemData()">🗑️ 清空所有表格資料</button>
+                <!-- 終極全部清空按鈕 -->
+                <button class="action-btn clear-btn" onclick="clearAllSystemData()">💥 清空所有表格資料</button>
             </div>
         </div>
         
