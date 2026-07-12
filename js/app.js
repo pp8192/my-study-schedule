@@ -190,7 +190,7 @@ function loadAllData() {
 
 // 🗑️ 一鍵清空資料
 function clearAllSystemData() {
-    if (confirm('確定要清空這三個表格內的所有內容嗎？此動作無法復原！')) {
+    if (confirm('確定要清空所有表格內的所有內容嗎？此動作無法復原！')) {
         localStorage.clear();
         scheduleData = {};
         progressData = {};
@@ -199,9 +199,43 @@ function clearAllSystemData() {
         todoCheckStateData = {};
         
         // 重新初始化回預設狀態
-        initAllSelects();
+        if (typeof initAllSelects === 'function') initAllSelects();
         refreshActiveTable();
         alert('資料已成功清空！');
+    }
+}
+
+// 🗑️ 新增功能：個別清空「週課表」
+function clearTimetableData() {
+    if (confirm('確定要清空【週課表】內的所有課程配置嗎？這將會同步清除本週待辦與打勾記憶，此動作無法復原！')) {
+        // 移除 LocalStorage 快取
+        localStorage.removeItem('timetable_scheduleData');
+        localStorage.removeItem('timetable_todoCheckStateData');
+        
+        // 重置記憶體變數
+        scheduleData = {};
+        todoCheckStateData = {};
+        
+        // 儲存設定並同步刷新
+        saveAllData();
+        refreshActiveTable();
+        alert('週課表資料已單獨清空！');
+    }
+}
+
+// 🗑️ 新增功能：個別清空「課程學習單」
+function clearLearningSheetData() {
+    if (confirm('確定要清空【課程學習單】內的教材庫存與應上時數嗎？這將不會影響您的週課表，此動作無法復原！')) {
+        // 移除 LocalStorage 快取
+        localStorage.removeItem('timetable_learningSheetData');
+        
+        // 重置變數
+        learningSheetData = [];
+        
+        // 儲存設定並同步刷新
+        saveAllData();
+        refreshActiveTable();
+        alert('課程學習單資料已單獨清空！');
     }
 }
 
