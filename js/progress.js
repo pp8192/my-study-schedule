@@ -147,28 +147,45 @@ function autoBuildProgressTable() {
     alert("🤖 智慧進度表自動生成完畢！");
 }
 
-// 智慧微調：將臨時的 "1/拆" 修改為精準的總拆分比例，例如 "1/3"
+/// 智慧微調：將臨時的 "1/拆" 修改為精準的總拆分比例，例如 "1/3"
 function postProcessSplitLabels(totalWeeks) {
     let titleTracks = {}; // 追蹤各教材被拆成了幾份
 
-    // 第一遍先數數看每個教材總共被拆成幾趴
+    // 💡 正規表示法：比對任何以 " (數字/拆)" 結尾的文字
+    // \s 代表空格，\d+ 代表一個或多個數字
+    const splitRegex = /\s\((\d+)\/拆\)$/;
+
+    // 【第一遍】：先數數看每個教材總共被拆成幾趴
     for (let w = 1; w <= totalWeeks; w++) {
-        (progressData[`week_${w}`] || []).forEach(row => {
-            if (row.content.includes('(/拆)')) {
-                let cleanTitle = row.content.split(' (')[0];
+        const weekKey = `week_${w}`;
+        if (!progressData[weekKey]) continue;
+
+        progressData[weekKey].forEach(row => {
+            if (row.content && splitRegex.test(row.content)) {
+                // 💡 精準取出被拆分前的原始書目/單元名稱 (去掉括號部分)
+                let cleanTitle = row.content.replace(splitRegex, '');
                 titleTracks[cleanTitle] = (titleTracks[cleanTitle] || 0) + 1;
             }
         });
     }
 
-    // 第二遍把正確的總份數塞回去，比如將 "1/拆" 改為 "1/3"
+    // 【第二遍】：把正確的總份數塞回去，將 "1/拆" 完美修正為 "1/3"
     let currentCounters = {};
     for (let w = 1; w <= totalWeeks; w++) {
-        (progressData[`week_${w}`] || []).forEach(row => {
-            if (row.content.includes('(/拆)')) {
-                let cleanTitle = row.content.split(' (')[0];
+        const weekKey = `week_${w}`;
+        if (!progressData[weekKey]) continue;
+
+        progressData[weekKey].forEach(row => {
+            if (row.content && splitRegex.test(row.content)) {
+                let cleanTitle = row.content.replace(splitRegex, '');
+                
+                // 累加當前是第幾趴
                 currentCounters[cleanTitle] = (currentCounters[cleanTitle] || 0) + 1;
+                
+                // 取得剛才第一遍算出來的總份數（防呆機制：若沒算到則預設為 2）
                 let totalParts = titleTracks[cleanTitle] || 2;
+                
+                // 💡 終極修正：組裝出完美的動態比例標籤，例如 "英文單元一 (1/3)"
                 row.content = `${cleanTitle} (${currentCounters[cleanTitle]}/${totalParts})`;
             }
         });
